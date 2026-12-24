@@ -1,5 +1,5 @@
 # Godot Multiplayer Demo
-Godot low level networking api demo.
+This is a basic multiplayer game demo using Godot's low level networking api. This is part of my study on multiplayer game development.
 
 ![Low level multiplayer demo startup](assets/low%20level%20net%20demo%2000.gif)
 
