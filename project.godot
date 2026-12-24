@@ -11,13 +11,24 @@ config_version=5
 [application]
 
 config/name="godot-low-level-net"
+run/main_scene="uid://qwrwf276dmc4"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+NetworkHandler="*uid://bn7l1874l8vii"
+ClientNetworkGlobals="*uid://b8cuyb4qil1gr"
+ServerNetworkGlobals="*uid://wxmtc2yj41r"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/tabout/plugin.cfg")
 
 [physics]
 

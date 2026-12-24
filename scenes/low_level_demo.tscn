@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://qwrwf276dmc4"]
+
+[ext_resource type="PackedScene" uid="uid://tcahav82bpnr" path="res://scenes/connection_ui.tscn" id="1_83uoo"]
+[ext_resource type="PackedScene" uid="uid://bu3gy8qnpo8st" path="res://scenes/player_spawner.tscn" id="2_n6sei"]
+
+[node name="LowLevelDemo" type="Node2D" unique_id=259464306]
+
+[node name="ConnectionUI" parent="." unique_id=2146002883 instance=ExtResource("1_83uoo")]
+
+[node name="PlayerSpawner" parent="." unique_id=194819431 instance=ExtResource("2_n6sei")]

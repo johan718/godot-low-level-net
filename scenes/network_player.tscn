@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://jubrvj73cjoe"]
+
+[ext_resource type="Script" uid="uid://7idvx44ktsvp" path="res://scripts/network_player.gd" id="1_5l5im"]
+[ext_resource type="Texture2D" uid="uid://dcon038lyf11d" path="res://icon.svg" id="2_ny0ba"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7kls0"]
+size = Vector2(129, 128)
+
+[node name="NetworkPlayer" type="CharacterBody2D" unique_id=192594881]
+motion_mode = 1
+script = ExtResource("1_5l5im")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=243069655]
+texture = ExtResource("2_ny0ba")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1047794893]
+position = Vector2(0.5, 0)
+shape = SubResource("RectangleShape2D_7kls0")

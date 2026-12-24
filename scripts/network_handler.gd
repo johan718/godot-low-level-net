@@ -8,7 +8,7 @@ signal on_server_packet(peer_id: int, data: PackedByteArray)
 # Client Signals
 signal on_connected_to_server()
 signal on_disconnected_from_server()
-signal on_client_packet(data: PackedByteArray)
+signal on_client_packet(data: PackedByteArray)	# Emitted when a packet is received by the client
 
 # Server Variables
 const IP_ADDRESS: String = "127.0.0.1"
@@ -45,15 +45,29 @@ func handle_events() -> void:
 				return
 				
 			ENetConnection.EVENT_CONNECT:
-				pass
+				if is_server:
+					peer_connected(peer)
+				else:
+					connected_to_server()
 				
 			ENetConnection.EVENT_DISCONNECT:
-				pass
+				if is_server:
+					peer_disconnected(peer)
+				else:
+					disconnected_from_server()
+					return	# Return because the connection is set to null in disconnected_from_server()
 				
 			ENetConnection.EVENT_RECEIVE:
-				pass
+				if is_server:
+					on_server_packet.emit(peer.get_meta("id"), peer.get_packet())
+				else:
+					on_client_packet.emit(peer.get_packet())
+					
+		# Call service() again to handle remaining packets
+		packet_event = connection.service()
+		event_type = packet_event[0]
 				
-
+# Server Functions
 func start_server(ip_address: String = IP_ADDRESS, port: int = PORT) -> void:
 	connection = ENetConnection.new()
 	var error: Error = connection.create_host_bound(ip_address, port, MAX_CLIENTS)
@@ -61,18 +75,47 @@ func start_server(ip_address: String = IP_ADDRESS, port: int = PORT) -> void:
 		print("Server starting failed:", error_string(error))
 		connection = null
 		return
-		
+
 	print("Server started.")
 	is_server = true
 
+func peer_connected(peer: ENetPacketPeer) -> void:
+	var peer_id: int = available_peer_ids.pop_back()
+	peer.set_meta("id", peer_id)
+	client_peers[peer_id] = peer
+	print("Peer connected with id: ", peer_id)
+	on_peer_connected.emit(peer_id)
+	
+func peer_disconnected(peer: ENetPacketPeer) -> void:
+	var peer_id: int = peer.get_meta("id")
+	client_peers.erase(peer_id)
+	print("Peer id ", peer_id, " disconnected from server.")
+	available_peer_ids.push_back(peer_id)
+	on_peer_disconnected.emit(peer_id)
+
+# Client Functions
 func start_client(ip_address: String = IP_ADDRESS, port: int = PORT) -> void:
 	connection = ENetConnection.new()
 	var error: Error = connection.create_host(1)
 	if error:
 		print("Client starting failed:", error_string(error))
 		connection = null
-		return
-	
+		return	
+		
 	# No errors here. Connect client to the server.
 	print("Client started.")
 	server_peer = connection.connect_to_host(ip_address, port)
+	
+func disconnect_client() -> void:
+	if is_server: return
+	
+	server_peer.peer_disconnect()
+
+func connected_to_server() -> void:
+	print("Connected to server!")
+	on_connected_to_server.emit()
+	
+func disconnected_from_server() -> void:
+	connection = null
+	print("Disconnected from server!")
+	on_disconnected_from_server.emit()
